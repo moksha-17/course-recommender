@@ -32,8 +32,8 @@ def build_index(texts):
         return None
 
 
-def recommend(index, selected, limit=5):
-    """Rank related rows by cosine similarity, excluding the selected row."""
+def recommend(index, selected, limit=5, allowed=None):
+    """Rank eligible rows by cosine similarity, excluding the selected row."""
     if not isinstance(selected, Integral) or selected < 0:
         raise ValueError("selected must be a non-negative integer")
     if not isinstance(limit, Integral) or limit < 0:
@@ -44,6 +44,14 @@ def recommend(index, selected, limit=5):
         raise IndexError("selected row is outside the catalog")
     if limit == 0:
         return []
-    scores = cosine_similarity(index[selected], index).ravel()
-    results = [(i, float(s)) for i, s in enumerate(scores) if i != selected and s > 0]
+    candidates = range(index.shape[0])
+    if allowed is not None:
+        candidates = sorted(set(allowed))
+        if any(not isinstance(i, Integral) or not 0 <= i < index.shape[0] for i in candidates):
+            raise IndexError("candidate outside catalog")
+        if not candidates:
+            return []
+    eligible = index if allowed is None else index[candidates]
+    scores = cosine_similarity(index[selected], eligible).ravel()
+    results = [(i, float(score)) for i, score in zip(candidates, scores) if i != selected and score > 0]
     return sorted(results, key=lambda pair: (-pair[1], pair[0]))[:limit]

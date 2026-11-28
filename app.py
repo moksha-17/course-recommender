@@ -41,8 +41,7 @@ if mode == "Search by topic or skill":
         st.stop()
 else:
     selected = st.selectbox("Choose a course", range(len(catalog)), format_func=label)
-    allowed_set = set(allowed)
-    results = [(i, s) for i, s in recommend(index, selected, len(catalog)) if i in allowed_set][:limit]
+    results = recommend(index, selected, limit, allowed)
 st.caption(f"{len(catalog):,} catalog records. Similarity is not educational quality or a probability.")
 if not results:
     st.info("No related courses found.")
@@ -51,7 +50,7 @@ for i, score in results:
     with st.container(border=True):
         st.subheader(row["Title"])
         st.text(f"{row.get('Organization', '')} | {row.get('Difficulty', '')}")
-        st.metric("Text similarity", f"{score:.1%}")
+        st.metric("Text similarity", f"{score:.3f}")
         st.text(row["Skills"])
         url = row.get("course_url", "")
         if url.startswith("https://www.coursera.org/"):
