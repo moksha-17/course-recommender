@@ -40,3 +40,7 @@ Report reproducible bugs with synthetic or non-personal sample data. Include reg
 Catalog provenance and quality checks, dependency locking, automated evaluation, learner goals and prerequisites, optional semantic embeddings, and a verified public demo. No external adoption or validated educational outcomes are claimed.
 
 Project code: MIT (see LICENSE).
+
+## Catalog search
+
+Search by free-text topic or skill, or choose an anchor course. Both modes offer difficulty and organization filters. Search blends word unigram/bigram TF-IDF (70%) with character n-gram TF-IDF (30%) to tolerate some spelling variations; this is lexical retrieval, not semantic embeddings. Scores are relevance heuristics, not validated educational quality. The two weights are provisional.

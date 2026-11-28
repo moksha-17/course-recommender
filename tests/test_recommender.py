@@ -13,6 +13,11 @@ class RecommendationTests(unittest.TestCase):
         index = build_index(["python", "python", "python"])
         self.assertEqual([i for i, _ in recommend(index, 2, 1)], [0])
 
+    def test_filter_applies_before_limit_and_excludes_selected(self):
+        index = build_index(["python data", "python data", "data", "sql"])
+        self.assertEqual([i for i, _ in recommend(index, 0, 1, [0, 2, 3])], [2])
+        self.assertEqual(recommend(index, 0, 1, []), [])
+
     def test_unrelated_and_single(self):
         self.assertEqual(recommend(build_index(["python", "sql"]), 0), [])
         self.assertEqual(recommend(build_index(["python"]), 0), [])
